@@ -1,0 +1,13 @@
+# Build
+mvn clean package
+
+# Run (from project root)
+java -jar target/lic-policy-app-1.0.0.jar
+
+# Alternative (run with Maven)
+mvn spring-boot:run
+
+# Notes:
+# - Ensure Java 17 is installed and JAVA_HOME is set.
+# - Place LIC logo at src/main/resources/static/images/lic-logo.png before building.
+# - The Excel file policies.xlsx will be created in the working directory.

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Policy Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+        .details-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: linear-gradient(135deg, rgba(255,255,255,0.97) 0%, rgba(240,248,255,0.97) 100%);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 51, 102, 0.2);
+            border: 2px solid #003366;
+        }
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f7b500;
+        }
+        .details-header h2 {
+            color: #003366;
+            font-size: 2em;
+            margin: 0;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+        }
+        .btn-edit {
+            background: linear-gradient(135deg, #f7b500 0%, #ff9800 100%);
+            color: #fff;
+        }
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(247, 181, 0, 0.4);
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #003366 0%, #005a99 100%);
+            color: #fff;
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 51, 102, 0.4);
+        }
+        .btn-home {
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+            color: #fff;
+        }
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        .detail-section {
+            background: rgba(255,255,255,0.6);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #003366;
+        }
+        .section-title {
+            color: #003366;
+            font-weight: bold;
+            font-size: 1.15em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::before {
+            content: "📌";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .detail-item {
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #f7b500;
+        }
+        .detail-label {
+            color: #666;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            color: #333;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        .detail-value.highlight {
+            color: #003366;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg">
+<div class="details-container">
+    <div class="details-header">
+        <h2>📋 Policy Details</h2>
+        <div class="header-actions">
+            <a th:href="@{/edit/{policyNumber}(policyNumber=${policy.policyNumber})}" class="btn btn-edit">✏️ Edit</a>
+            <a th:href="@{/list}" class="btn btn-back">← Back to List</a>
+            <a th:href="@{/}" class="btn btn-home">🏠 Home</a>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <div class="section-title">Personal Information</div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="detail-label">Policy Holder Name</div>
+                <div class="detail-value highlight" th:text="${policy.policyHolderName}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Date of Birth</div>
+                <td th:text="${policy.dateOfBirth != null ? #temporals.format(policy.dateOfBirth, 'dd-MM-yyyy') : 'N/A'}"></td>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Aadhar Number</div>
+                <div class="detail-value" th:text="${policy.aadharCardNumber}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">PAN Number</div>
+                <div class="detail-value" th:text="${policy.panCardNumber}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Phone Number</div>
+                <div class="detail-value" th:text="${policy.phoneNumber}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Email Address</div>
+                <div class="detail-value" th:text="${policy.policyHolderEmail} != null ?${policy.policyHolderEmail} : 'N/A'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <div class="section-title">Policy Information</div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="detail-label">Policy Number</div>
+                <div class="detail-value highlight" th:text="${policy.policyNumber}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Policy Name</div>
+                <div class="detail-value" th:text="${policy.policyName}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Instalment Duration</div>
+                <div class="detail-value" th:text="${policy.instalmentDuration} + ' months'"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Instalment Amount</div>
+                <div class="detail-value" th:text="'₹ ' + ${policy.instalmentAmount}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Sum Assured</div>
+                <div class="detail-value highlight" th:text="'₹ ' + ${policy.sumAssured}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Next Payment Date</div>
+                <td th:text="${policy.nextInstallmentDate != null ? #temporals.format(policy.nextInstallmentDate, 'dd-MM-yyyy') : 'N/A'}"></td>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <div class="section-title">Physical Information</div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="detail-label">Height</div>
+                <div class="detail-value" th:text="${policy.height} != null ? ${#numbers.formatDecimal(policy.height, 0, 2)} + ' cm' : 'N/A'"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Weight</div>
+                <div class="detail-value" th:text="${policy.weight} != null ? ${#numbers.formatDecimal(policy.weight, 0, 2)} + ' kg' : 'N/A'"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">PPT Amount</div>
+                <div class="detail-value" th:text="${policy.pptAmount} != null ? '₹ ' + ${#numbers.formatDecimal(policy.pptAmount, 0, 2)} : 'N/A'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-actions" style="justify-content: center; margin-top: 40px;">
+        <a th:href="@{/edit/{policyNumber}(policyNumber=${policy.policyNumber})}" class="btn btn-edit" style="font-size: 1em; padding: 15px 35px;">✏️ Edit This Policy</a>
+        <a th:href="@{/list}" class="btn btn-back" style="font-size: 1em; padding: 15px 35px;">← Back to List</a>
+        <a th:href="@{/}" class="btn btn-home" style="font-size: 1em; padding: 15px 35px;">🏠 Home</a>
+    </div>
+</div>
+</body>
+</html>

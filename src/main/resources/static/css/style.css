@@ -1,0 +1,170 @@
+body, html { height: 100%; margin: 0; font-family: Arial, sans-serif; background-color: #f5f5f5; }
+.bg {
+  background-image: url('/images/lic-logo.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+.container { 
+  background: rgba(255,255,255,0.95); 
+  padding: 30px; 
+  border-radius: 12px; 
+  width: 90%; 
+  max-width: 1200px; 
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15); 
+}
+h1, h2 { text-align: center; color: #1a3b7a; margin-top: 0; }
+h1 { font-size: 2.2em; }
+h2 { font-size: 1.8em; }
+.links { 
+  display: flex; 
+  gap: 20px; 
+  justify-content: center; 
+  margin-top: 24px; 
+  flex-wrap: wrap;
+}
+.btn { 
+  background: #003366; 
+  color: #fff; 
+  padding: 12px 24px; 
+  text-decoration: none; 
+  border-radius: 6px; 
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  display: inline-block;
+}
+.btn:hover { 
+  background: #005a99; 
+}
+.links .btn {
+  background: #f7b500;
+  color: #111;
+  font-size: 1.05em;
+}
+.links .btn:hover {
+  background: #ffc107;
+}
+.form-card { 
+  max-width: 800px; 
+  margin: 0 auto;
+}
+.form-card label { 
+  display: block; 
+  margin: 12px 0 4px 0;
+  font-weight: 500;
+  color: #333;
+}
+.form-card input, .form-card select { 
+  width: 100%; 
+  padding: 10px; 
+  margin-top: 4px; 
+  border-radius: 4px; 
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+  font-size: 1em;
+}
+.form-card input:focus, .form-card select:focus {
+  outline: none;
+  border-color: #003366;
+  box-shadow: 0 0 5px rgba(0, 51, 102, 0.3);
+}
+.error {
+  color: #d32f2f;
+  font-size: 0.9em;
+  margin-top: 4px;
+  display: block;
+}
+.actions { 
+  margin-top: 20px; 
+  display: flex; 
+  gap: 10px;
+  justify-content: center;
+}
+table { 
+  width: 100%; 
+  border-collapse: collapse; 
+  margin-top: 16px;
+  background: #fff;
+}
+table th { 
+  background-color: #003366; 
+  color: white; 
+  padding: 12px; 
+  text-align: left;
+  font-weight: bold;
+}
+table td { 
+  border-bottom: 1px solid #ddd; 
+  padding: 12px;
+}
+table tr:hover {
+  background-color: #f9f9f9;
+}
+table a {
+  color: #003366;
+  text-decoration: none;
+  font-weight: bold;
+}
+table a:hover {
+  text-decoration: underline;
+}
+.filter-form { 
+  display: flex; 
+  gap: 10px; 
+  flex-wrap: wrap; 
+  margin-bottom: 16px;
+  align-items: center;
+}
+.filter-form select, .filter-form input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.95em;
+}
+.filter-form select:focus, .filter-form input:focus {
+  outline: none;
+  border-color: #003366;
+}
+.filter-input {
+  min-width: 150px;
+}
+.summary { 
+  margin-top: 12px; 
+  font-size: 1.05em;
+  color: #333;
+}
+.actions-pagination {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.left-buttons, .right-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.left-buttons .btn,
+.right-buttons .btn {
+    margin: 0;
+}
+.middle-count {
+    font-weight: bold;
+    color: #003366;
+    padding: 10px;
+    background: #f0f0f0;
+    border-radius: 4px;
+    min-width: 200px;
+    text-align: center;
+}
+
+

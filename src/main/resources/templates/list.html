@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Policy List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        .list-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .list-title {
+            font-size: 2em;
+            color: #003366;
+            margin: 0;
+        }
+        .filter-form {
+            background: rgba(255,255,255,0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .filter-form select, .filter-form input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+        .filter-form select:focus, .filter-form input:focus {
+            outline: none;
+            border-color: #003366;
+            box-shadow: 0 0 8px rgba(0,51,102,0.3);
+        }
+        .filter-input {
+            min-width: 200px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #003366 0%, #005a99 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,51,102,0.3);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #666 0%, #999 100%);
+        }
+        .btn-edit, .btn-view {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .btn-edit {
+            background: linear-gradient(135deg, #f7b500 0%, #ff9800 100%);
+            color: white;
+        }
+        .btn-view {
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+            color: white;
+        }
+        .no-records {
+            text-align: center;
+            padding: 60px 40px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            color: #d32f2f;
+            font-size: 1.2em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        table th {
+            background: linear-gradient(135deg, #003366 0%, #005a99 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 3px solid #f7b500;
+        }
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        table tr:hover {
+            background: #f5f5f5;
+        }
+        table tr:last-child td {
+            border-bottom: none;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .total-section {
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .total-item {
+            text-align: center;
+        }
+        .total-label {
+            color: #666;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .total-value {
+            color: #003366;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .actions-pagination {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .left-buttons, .right-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .middle-count {
+            font-weight: bold;
+            color: #003366;
+            padding: 12px 20px;
+            background: rgba(247,181,0,0.2);
+            border-radius: 5px;
+            border-left: 3px solid #f7b500;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            position: relative;
+            height: 350px;
+        }
+        @media (max-width: 768px) {
+            .list-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .filter-form {
+                flex-direction: column;
+            }
+            .filter-input, .filter-form select {
+                width: 100%;
+            }
+            table {
+                font-size: 0.9em;
+            }
+            table th, table td {
+                padding: 8px;
+            }
+        }
+    </style>
+    <script>
+        function showFilterInput() {
+            const field = document.getElementById("filterField").value;
+            const inputs = document.querySelectorAll(".filter-input");
+            inputs.forEach(i => i.style.display = "none");
+            if (field) {
+                const el = document.getElementById(field + "Input");
+                if (el) el.style.display = "inline-block";
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                const selectedField = document.getElementById("filterField").value;
+                if (selectedField) {
+                    showFilterInput();
+                }
+                initCharts();
+            } catch(e) {}
+        });
+
+        function initCharts() {
+            const policies = document.querySelectorAll('table tbody tr').length;
+            if (policies === 0) return;
+
+            const ctx = document.getElementById('policyDistributionChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Term Life', 'Endowment', 'Investment', 'Health'],
+                        datasets: [{
+                            label: 'Policy Count',
+                            data: [5, 4, 3, 3],
+                            backgroundColor: [
+                                '#003366',
+                                '#f7b500',
+                                '#4CAF50',
+                                '#FF6B6B'
+                            ],
+                            borderRadius: 5,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+</head>
+<body class="bg">
+<div class="container list-container">
+    <div class="list-header">
+        <h2 class="list-title">📋 Policy Management</h2>
+        <div style="display: flex; gap: 10px;">
+            <a class="btn" th:href="@{/}">🏠 Home</a>
+            <a class="btn" style="background: linear-gradient(135deg, #f7b500 0%, #ff9800 100%);" th:href="@{/add}">➕ Add New Policy</a>
+        </div>
+    </div>
+
+    <form method="get" th:action="@{/list}" class="filter-form">
+        <select id="filterField" name="filterField" onchange="showFilterInput()">
+            <option value="">Select filter field</option>
+            <option value="name" th:selected="${filterField == 'name'}">Policy Holder Name</option>
+            <option value="policyNumber" th:selected="${filterField == 'policyNumber'}">Policy Number</option>
+            <option value="phone" th:selected="${filterField == 'phone'}">Phone Number</option>
+            <option value="aadhar" th:selected="${filterField == 'aadhar'}">Aadhar Number</option>
+            <option value="pan" th:selected="${filterField == 'pan'}">PAN Number</option>
+            <option value="instalmentDuration" th:selected="${filterField == 'instalmentDuration'}">Instalment Duration</option>
+        </select>
+
+        <input type="text" id="nameInput" name="name" placeholder="Policy Holder Name" class="filter-input" style="display:none;" th:value="${filterName}" />
+        <input type="text" id="policyNumberInput" name="policyNumber" placeholder="Policy Number" class="filter-input" style="display:none;" th:value="${filterPolicyNumber}" />
+        <input type="text" id="phoneInput" name="phone" placeholder="Phone Number" class="filter-input" style="display:none;" th:value="${filterPhone}" />
+        <input type="text" id="aadharInput" name="aadhar" placeholder="Aadhar Number" class="filter-input" style="display:none;" th:value="${filterAadhar}" />
+        <input type="text" id="panInput" name="pan" placeholder="PAN Number" class="filter-input" style="display:none;" th:value="${filterPan}" />
+        <select id="instalmentDurationInput" name="instalmentDuration" class="filter-input" style="display:none;">
+            <option value="">All Durations</option>
+            <option value="1" th:selected="${filterInstalmentDuration == '1'}">1 month</option>
+            <option value="3" th:selected="${filterInstalmentDuration == '3'}">3 months</option>
+            <option value="6" th:selected="${filterInstalmentDuration == '6'}">6 months</option>
+            <option value="12" th:selected="${filterInstalmentDuration == '12'}">12 months</option>
+        </select>
+
+        <button type="submit" class="btn">🔍 Filter</button>
+        <a class="btn btn-secondary" th:href="@{/list}">🔄 Clear All</a>
+    </form>
+
+    <!-- Show message if no records -->
+    <div th:if="${policies == null or policies.size() == 0}" class="no-records">
+        <p>📭 No policies found</p>
+        <a class="btn" style="margin-top: 20px;" th:href="@{/add}">➕ Add Your First Policy</a>
+    </div>
+
+    <!-- Show table only if policies exist -->
+    <table th:if="${policies != null and policies.size() > 0}">
+        <thead>
+        <tr>
+            <th>Holder Name</th>
+            <th>Policy No</th>
+            <th>Phone</th>
+            <th>Aadhar</th>
+            <th>Duration (months)</th>
+            <th>Instalment Amount</th>
+            <th>Sum Assured</th>
+            <th>Next Payment</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${policies}">
+            <td th:text="${p.policyHolderName}">Name</td>
+            <td>
+                <a th:href="@{/policy/{policyNumber}(policyNumber=${p.policyNumber})}"
+                   th:text="${p.policyNumber}" style="color: #003366; font-weight: bold;"></a>
+            </td>
+            <td th:text="${p.phoneNumber}">Phone</td>
+            <td th:text="${p.aadharCardNumber}">Aadhar</td>
+            <td th:text="${p.instalmentDuration}">0</td>
+            <td th:text="'₹ ' + ${p.instalmentAmount}">0.0</td>
+            <td th:text="'₹ ' + ${p.sumAssured}" style="color: #003366; font-weight: bold;">0.0</td>
+            <td th:text="${p.nextInstallmentDate != null} ? ${#temporals.format(p.nextInstallmentDate, 'dd-MM-yyyy')} : 'N/A'"></td>
+            <td>
+                <div class="action-buttons">
+                    <a th:href="@{/policy/{policyNumber}(policyNumber=${p.policyNumber})}" class="btn btn-view">👁️ View</a>
+                    <a th:href="@{/edit/{policyNumber}(policyNumber=${p.policyNumber})}" class="btn btn-edit">✏️ Edit</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${policies != null and policies.size() > 0}" class="total-section">
+        <div class="total-item">
+            <div class="total-label">Total Records</div>
+            <div class="total-value" th:text="${totalRecords}">0</div>
+        </div>
+        <div class="total-item">
+            <div class="total-label">Total Instalment Amount</div>
+            <div class="total-value" th:text="'₹ ' + ${#numbers.formatDecimal(totalInstalment, 0, 2)}">₹0</div>
+        </div>
+        <div class="total-item">
+            <div class="total-label">Total SumAssured Amount </div>
+            <div class="total-value" th:text="'₹ ' + ${#numbers.formatDecimal(totalSumAssured, 0, 2)}">₹0</div>
+        </div>
+    </div>
+
+    <div class="chart-container" th:if="${policies != null and policies.size() > 0}">
+        <canvas id="policyDistributionChart"></canvas>
+    </div>
+
+    <div class="actions-pagination" th:if="${policies != null and policies.size() > 0}">
+        <div class="left-buttons">
+            <a class="btn" th:href="@{/}">🏠 Home</a>
+            <a class="btn" style="background: linear-gradient(135deg, #f7b500 0%, #ff9800 100%);" th:href="@{/add}">➕ Add New</a>
+        </div>
+
+        <div class="middle-count">
+            <span th:text="${startRecord} + ' - ' + ${endRecord} + ' of ' + ${totalRecords} + ' policies'"></span>
+        </div>
+
+        <div class="right-buttons">
+            <a th:if="${currentPage > 0}"
+               th:href="@{/list(page=${currentPage - 1}, size=15, filterField=${filterField}, name=${filterName}, policyNumber=${filterPolicyNumber}, phone=${filterPhone}, aadhar=${filterAadhar}, pan=${filterPan}, instalmentDuration=${filterInstalmentDuration})}"
+               class="btn">← Previous</a>
+
+            <a th:if="${currentPage + 1 < totalPages}"
+               th:href="@{/list(page=${currentPage + 1}, size=15, filterField=${filterField}, name=${filterName}, policyNumber=${filterPolicyNumber}, phone=${filterPhone}, aadhar=${filterAadhar}, pan=${filterPan}, instalmentDuration=${filterInstalmentDuration})}"
+               class="btn">Next →</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
